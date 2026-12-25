@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoPilot AI</title>
+<style>
+:root{--navy:#0b1026;--navy2:#141b3d;--card:#1a2350;--purple:#8b5cf6;--purple2:#a78bfa;--white:#fff;--muted:#a9b1d6;--ok:#22c55e;--err:#f43f5e;--line:#2a3566}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--navy);color:var(--white);line-height:1.5}
+a{color:var(--purple2);text-decoration:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 16px;background:var(--purple);color:#fff;font-weight:600}
+button:hover{filter:brightness(1.1)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--white)}
+button.danger{background:var(--err)}
+button.small{padding:5px 10px;font-size:13px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--navy2);color:var(--white);margin:4px 0 10px}
+label{font-size:14px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;overflow-x:auto}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:160px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hidden{display:none!important}
+.err{color:var(--err);font-size:13px;min-height:18px}
+.badge{font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(139,92,246,.25);color:var(--purple2)}
+.muted{color:var(--muted)}
+.hero{padding:80px 20px 60px;text-align:center;background:radial-gradient(circle at 50% 0%,#3b1f7a 0%,var(--navy) 60%)}
+.hero h1{font-size:clamp(32px,6vw,60px);margin:0 0 12px;animation:fadeUp .9s ease both}
+.hero h1 span{background:linear-gradient(90deg,var(--purple2),#fff);-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:620px;margin:0 auto 24px;font-size:18px;animation:fadeUp 1.2s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.float{animation:float 4s ease-in-out infinite;font-size:48px}
+@keyframes float{50%{transform:translateY(-8px)}}
+.section{padding:50px 20px;max-width:1100px;margin:auto}
+.topnav{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;position:sticky;top:0;background:rgba(11,16,38,.92);backdrop-filter:blur(8px);z-index:10}
+.logo{font-weight:800;font-size:20px}
+.logo b{color:var(--purple2)}
+.feature{transition:transform .2s,border-color .2s}
+.feature:hover{transform:translateY(-4px);border-color:var(--purple)}
+.ico{font-size:28px}
+.price.pro{border-color:var(--purple);box-shadow:0 0 30px rgba(139,92,246,.35)}
+.price .amt{font-size:36px;font-weight:800}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 20px;border-top:1px solid var(--line);line-height:1.7}
+.shell{display:flex;min-height:100vh}
+.side{width:230px;background:var(--navy2);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+.side a{display:block;padding:10px 12px;border-radius:10px;color:var(--muted);margin-bottom:2px}
+.side a.on,.side a:hover{background:var(--card);color:var(--white)}
+.main{flex:1;padding:20px;min-width:0}
+.top{display:none;align-items:center;justify-content:space-between;margin-bottom:12px}
+.page h2{margin:0 0 14px;font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:480px}
+td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.out{white-space:pre-wrap;background:var(--navy2);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;font-size:14px}
+.bar{height:10px;background:var(--navy2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--purple2))}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;border-radius:12px;z-index:99;opacity:0;transition:.3s;pointer-events:none;max-width:90%;font-weight:600}
+#toast.show{opacity:1}
+#toast.ok{background:var(--ok);color:#06210f}
+#toast.bad{background:var(--err)}
+#printArea{display:none}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:15}
+details.faq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+details.faq summary{cursor:pointer;font-weight:600;list-style-position:inside}
+details.faq p{color:var(--muted);margin:10px 0 0}
+:focus-visible{outline:3px solid var(--purple2);outline-offset:2px}
+button,a{min-height:40px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:820px){
+.side{position:fixed;left:-260px;top:0;z-index:20;transition:.25s}
+.side.open{left:0}
+.top{display:flex}
+.main{padding:14px}
+.hero{padding:50px 16px}
+}
+@media print{
+body *{visibility:hidden}
+#printArea,#printArea *{visibility:visible}
+#printArea{display:block;position:absolute;left:0;top:0;width:100%;color:#000;background:#fff;padding:30px}
+#printArea table td,#printArea table th{border-color:#ccc;color:#000}
+}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<!-- LANDING -->
+<div id="landing">
+<header class="topnav">
+<span class="logo">AutoPilot <b>AI</b></span>
+<nav style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+<a href="#features" class="muted">Features</a>
+<a href="#plans" class="muted">Pricing</a>
+<a href="#dashboard"><button class="small">Open demo</button></a>
+</nav>
+</header>
+<section class="hero" id="home">
+<div class="float">🤖</div>
+<h1>Put your business on <span>AutoPilot</span></h1>
+<p>Business automation for freelancers, agencies, creators and small businesses: write emails, plan work, send invoices and track leads in one place.</p>
+<a href="#dashboard"><button style="font-size:17px;padding:14px 26px">Launch free demo →</button></a>
+<p class="muted" style="font-size:13px;margin-top:16px">Runs in your browser · No sign-up · No API key needed</p>
+</section>
+<section class="section" id="features">
+<h2 style="text-align:center">Everything you need to run the business</h2>
+<div class="grid" id="featGrid"></div>
+</section>
+<section class="section" id="plans">
+<h2 style="text-align:center">Simple pricing</h2>
+<div class="grid" id="plansGrid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+<div class="card"><h3>Free</h3><div class="amt">$0</div><p class="muted">Core tools for getting started</p><ul><li>All tools in demo mode</li><li>Data stored in this browser</li></ul><a href="#dashboard"><button class="ghost" style="width:100%">Start free</button></a></div>
+<div class="card price pro"><span class="badge">Most popular</span><h3>Premium</h3><div class="amt">$19<small style="font-size:14px">/mo</small></div><p class="muted">For growing teams (planned)</p><ul><li>Higher limits (planned)</li><li>Cloud sync (planned)</li></ul><button style="width:100%" onclick="toast('Demo only: no payment is taken.')">Choose Premium</button></div>
+</div>
+</section>
+<section class="section" id="faq">
+<h2 style="text-align:center">Frequently asked questions</h2>
+<details class="faq"><summary>Is this connected to a real AI service?</summary><p>No. The generators in this prototype are rule-based templates. No AI API is connected, and no API keys are used or stored.</p></details>
+<details class="faq"><summary>Do I need an account?</summary><p>No. There is no sign-up or login in this prototype. Everything runs in your browser.</p></details>
+<details class="faq"><summary>Where is my data stored?</summary><p>Only in this browser's localStorage. Nothing is sent to a server. Clearing site data or using another browser or device will not show it.</p></details>
+<details class="faq"><summary>Can I export my work?</summary><p>Yes. Invoices can be printed or saved as PDF, leads can be exported to CSV, and saved documents can be downloaded as .txt files.</p></details>
+<details class="faq"><summary>Is payment processed?</summary><p>No. Pricing is shown for demonstration only. No payment is taken.</p></details>
+</section>
+<footer>
+<b>Privacy:</b> AutoPilot AI stores demo data only in this browser's localStorage. Nothing is sent to a server. Clearing browser data deletes it.<br>
+<b>Demo limitations:</b> generators are rule-based templates, not AI. No accounts, payments or cloud sync in this prototype.<br>
+© AutoPilot AI
+</footer>
+</div>
+
+<!-- APP -->
+<div id="app" class="shell hidden">
+<aside class="side" id="side">
+<div class="logo" style="padding:6px 12px 14px">AutoPilot <b>AI</b></div>
+<nav id="nav"></nav>
+<a href="#home" class="muted" style="font-size:13px;padding:8px 12px;display:block">← Back to website</a>
+<p class="muted" style="font-size:12px;padding:12px">Demo mode · data saved only in this browser</p>
+</aside>
+<main class="main">
+<div class="top"><span class="logo">AutoPilot <b>AI</b></span><button class="ghost small" id="menuBtn">☰ Menu</button></div>
+
+<section class="page" id="p-dashboard">
+<h2>Dashboard</h2>
+<div class="grid" id="stats"></div>
+<div class="card"><h3>Quick actions</h3>
+<div class="row"><a href="#email"><button class="ghost">✉️ Write email</button></a><a href="#tasks"><button class="ghost">✅ Add task</button></a><a href="#invoices"><button class="ghost">🧾 New invoice</button></a><a href="#leads"><button class="ghost">👥 Add lead</button></a></div></div>
+<div class="card"><h3>Upcoming open tasks</h3><div id="dashTasks"></div></div>
+<div class="card"><p class="muted" style="font-size:13px">Demo limitations: generators are rule-based templates (no AI service connected). Data lives in this browser only. No payments or accounts.</p>
+<button class="ghost small" data-act="reset">Reset demo data</button></div>
+</section>
+
+<section class="page hidden" id="p-email">
+<h2>✉️ AI Email Writer</h2>
+<div class="card"><form id="emailForm" novalidate>
+<div class="row"><div><label>Recipient name</label><input id="eTo" placeholder="e.g. Sarah"></div><div><label>Your name *</label><input id="eFrom" placeholder="e.g. Abhay"></div></div>
+<div class="row"><div><label>Purpose</label><select id="ePur"><option value="followup">Follow-up</option><option value="intro">Introduction</option><option value="proposal">Proposal</option><option value="meeting">Meeting request</option><option value="invoice">Invoice reminder</option><option value="thanks">Thank you</option></select></div>
+<div><label>Tone</label><select id="eTone"><option value="formal">Formal</option><option value="friendly">Friendly</option><option value="direct">Direct</option></select></div></div>
+<label>Key points, one per line *</label><textarea id="ePts" rows="4" placeholder="Pricing attached&#10;Available Tuesday"></textarea>
+<div class="err" id="eErr"></div>
+<button type="submit">Generate email</button>
+</form><div id="eOut"></div></div>
+</section>
+
+<section class="page hidden" id="p-reply">
+<h2>↩️ Professional Reply Generator</h2>
+<div class="card"><form id="replyForm" novalidate>
+<label>Paste the email you received *</label><textarea id="rIn" rows="6" placeholder="Paste the full message here"></textarea>
+<div class="row"><div><label>Reply type</label><select id="rType"><option value="accept">Accept</option><option value="decline">Decline</option><option value="info">Ask for more info</option><option value="postpone">Postpone</option></select></div>
+<div><label>Your name *</label><input id="rName" placeholder="Your name"></div></div>
+<div class="err" id="rErr"></div>
+<button type="submit">Generate reply</button>
+</form><div id="rOut"></div></div>
+</section>
+
+<section class="page hidden" id="p-caption">
+<h2>💬 Social Media Caption Generator</h2>
+<div class="card"><form id="capForm" novalidate>
+<label>Topic or post idea *</label><input id="cTopic" placeholder="e.g. morning routine for freelancers">
+<div class="row"><div><label>Platform</label><select id="cPlat"><option value="instagram">Instagram</option><option value="linkedin">LinkedIn</option><option value="x">X (Twitter)</option><option value="facebook">Facebook</option></select></div>
+<div><label>Tone</label><select id="cTone"><option value="professional">Professional</option><option value="playful">Playful</option><option value="inspiring">Inspiring</option></select></div></div>
+<div class="err" id="cErr"></div>
+<button type="submit">Generate captions</button>
+</form><div id="cOut"></div></div>
+</section>
+
+<section class="page hidden" id="p-tasks">
+<h2>✅ Business Task Manager</h2>
+<div class="card"><form id="taskForm" novalidate>
+<label>Task title *</label><input id="tTitle" placeholder="e.g. Send proposal to client">
+<div class="row"><div><label>Priority</label><select id="tPri"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+<div><label>Due date</label><input type="date" id="tDue"></div></div>
+<div class="err" id="tErr"></div>
+<button type="submit" id="tSub">Add task</button>
+</form></div>
+<div class="card">
+<div class="row"><div><label>Search</label><input id="tq" placeholder="Search tasks…"></div>
+<div><label>Filter</label><select id="tf"><option value="all">All</option><option value="open">Open</option><option value="done">Done</option><option>High</option><option>Medium</option><option>Low</option></select></div></div>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section class="page hidden" id="p-invoices">
+<h2>🧾 Invoice Generator</h2>
+<div class="card"><form id="invForm" novalidate>
+<div class="row"><div><label>Your business</label><input id="iFrom" placeholder="AutoPilot Studio"></div><div><label>Client name *</label><input id="iClient"></div></div>
+<div class="row"><div><label>Client email</label><input id="iEmail" type="email"></div><div><label>Due date</label><input type="date" id="iDue"></div><div><label>Tax %</label><input id="iTax" type="number" min="0" max="100" step="0.1" value="0"></div></div>
+<label>Line items (at least one) *</label><div id="items"></div>
+<div class="err" id="iErr"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="submit">Save invoice</button>
+<button type="button" class="ghost" id="iPrev">Preview</button>
+<button type="button" class="ghost" id="iPrint">🖨️ Print / Save as PDF</button>
+</div>
+</form><div id="invOut"></div></div>
+<div class="card"><h3>Saved invoices</h3><div id="invList"></div></div>
+</section>
+
+<section class="page hidden" id="p-leads">
+<h2>👥 Customer Lead Manager</h2>
+<div class="card"><form id="leadForm" novalidate>
+<div class="row"><div><label>Name *</label><input id="lName"></div><div><label>Company</label><input id="lCo"></div></div>
+<div class="row"><div><label>Email</label><input id="lEmail" type="email"></div>
+<div><label>Status</label><select id="lStatus"><option>New</option><option>Contacted</option><option>Proposal</option><option>Won</option><option>Lost</option></select></div>
+<div><label>Value</label><input id="lVal" type="number" min="0" step="0.01" value="0"></div></div>
+<div class="err" id="lErr"></div>
+<button type="submit" id="lSub">Add lead</button>
+</form></div>
+<div class="card">
+<div class="row"><div><label>Search</label><input id="lq" placeholder="Search leads…"></div>
+<div><label>Status</label><select id="lf"><option value="all">All</option><option>New</option><option>Contacted</option><option>Proposal</option><option>Won</option><option>Lost</option></select></div></div>
+<div style="margin:10px 0"><button class="ghost small" id="leadCsv">⬇ Export CSV</button></div>
+<div id="leadList"></div>
+</div>
+</section>
+
+<section class="page hidden" id="p-workflow">
+<h2>🗺️ Business Workflow Planner <span class="badge">Rule-based</span></h2>
+<div class="card">
+<div class="row"><div><label>Project type</label><select id="wType"><option value="website">Website build</option><option value="campaign">Social campaign</option><option value="onboarding">Client onboarding</option><option value="launch">Product launch</option></select></div>
+<div><label>Start date *</label><input type="date" id="wStart"></div></div>
+<div class="err" id="wErr"></div>
+<button id="wGen">Generate plan</button>
+<div id="wOut"></div>
+</div>
+</section>
+
+<section class="page hidden" id="p-analytics">
+<h2>📊 Business Analytics</h2>
+<div id="anaOut"></div>
+</section>
+
+<section class="page hidden" id="p-saved">
+<h2>📁 Saved Documents</h2>
+<div class="card">
+<div class="row"><div><label>Search</label><input id="sq" placeholder="Search saved documents…"></div>
+<div><label>Type</label><select id="sf"><option value="all">All</option><option value="email">Emails</option><option value="reply">Replies</option><option value="caption">Captions</option><option value="workflow">Workflows</option></select></div></div>
+<div id="docList"></div>
+</div>
+<pre class="out" id="docView" style="white-space:pre-wrap"></pre>
+</section>
+
+<section class="page hidden" id="p-pricing">
+<h2>💎 Pricing</h2>
+<div class="grid pgrid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))"></div>
+<p class="muted" style="font-size:13px">Demo prices only. No payment is processed in this prototype.</p>
+</section>
+</main>
+</div>
+
+<div id="printArea"></div>
+<div id="scrim" class="hidden"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fe=(s,m)=>{$(s).textContent=m};
+const card=(l,v)=>`<div class="card" style="margin:0"><div class="muted">${l}</div><div style="font-size:26px;font-weight:700">${v}</div></div>`;
+const safe=s=>String(s).replace(/[^\w .-]/g,'_');
+const KEY='autopilot_ai_v1';
+const EMPTY=()=>({tasks:[],leads:[],docs:[],invoices:[]});
+function load(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(KEY))||{},base=EMPTY();
+    for(const k of Object.keys(base))if(Array.isArray(raw[k]))base[k]=raw[k].filter(x=>x&&typeof x==='object'&&typeof x.id==='string');
+    return base;
+  }catch(e){return EMPTY()}
+}
+let D=load(),editT=null,editL=null,lastOut=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){toast('Storage unavailable. Changes not saved.',true);return false}}
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='show '+(bad?'bad':'ok');clearTimeout(t._h);t._h=setTimeout(()=>t.className='',3000)}
+
+const PAGES=[['dashboard','🏠 Dashboard'],['email','✉️ AI Email Writer'],['reply','↩️ Reply Generator'],['caption','💬 Caption Generator'],['tasks','✅ Task Manager'],['invoices','🧾 Invoices'],['leads','👥 Lead Manager'],['workflow','🗺️ Workflow Planner'],['analytics','📊 Analytics'],['saved','📁 Saved Documents'],['pricing','💎 Pricing']];
+const FEAT=[['✉️','AI Email Writer','Draft professional emails from a few key points.'],['↩️','Reply Generator','Answer incoming messages with accept, decline or info templates.'],['💬','Caption Generator','Platform-aware captions with hashtags and length checks.'],['✅','Task Manager','Add, edit, search and finish business tasks.'],['🧾','Invoice Generator','Totals, tax and print-to-PDF in one click.'],['👥','Lead Manager','Track leads, pipeline value and export to CSV.'],['🗺️','Workflow Planner','Turn a project type into a dated step plan.'],['📊','Business Analytics','See completion, pipeline and invoice totals at a glance.'],['📁','Saved Documents','Search, copy, download and delete saved work.']];
+const PUR={followup:'I wanted to follow up on our recent conversation',intro:'I would like to introduce myself and the work I do',proposal:'I am writing to share a proposal for your consideration',meeting:'I would like to schedule a short meeting to discuss next steps',invoice:'This is a friendly reminder regarding an outstanding invoice',thanks:'I wanted to say thank you for your time and support'};
+const LINES={questions:'I have noted your questions and will answer each one.',urgency:'I understand this is time-sensitive and will prioritise it.',pricing:'I will review the pricing details and confirm shortly.',meeting:'Please send two or three times that suit you and I will confirm one.',deadline:'I will keep your deadline in mind.'};
+const HOOK={professional:['Here is what we learned about {t}.','A quick insight on {t} that many teams overlook.','Why {t} matters more than you think.'],playful:['Okay, let\'s talk about {t} 👀','Plot twist: {t} is easier than you think!','Coffee in hand, thoughts on {t} ☕'],inspiring:['Your next breakthrough could start with {t}.','Small steps with {t} lead to big results.','Believe in what {t} can do for you 🚀']};
+const CTA=['What do you think? Share below.','Save this for later.','DM me to learn more.'];
+const LIM={instagram:2200,linkedin:3000,x:280,facebook:500};
+const PTAGS={instagram:['#smallbusiness','#creator'],linkedin:['#business','#growth'],x:['#buildinpublic'],facebook:['#community']};
+const FLOW={website:[['Discovery call & goals',0],['Sitemap & content plan',3],['Design mockups',7],['Development',14],['Testing & QA',21],['Launch',25]],campaign:[['Define audience & goal',0],['Write content calendar',2],['Create assets',5],['Schedule posts',8],['Publish & monitor',10],['Review results',17]],onboarding:[['Welcome email & kickoff',0],['Collect materials',2],['Set up tools & access',4],['Draft first deliverable',7],['Client review',10],['Final handover',14]],launch:[['Positioning & pricing',0],['Landing page',5],['Beta users',12],['Press & outreach',18],['Launch day',21],['Post-launch review',28]]};
+const STAT=['New','Contacted','Proposal','Won','Lost'];
+
+function outBox(sel,type,title,body,note=''){
+  lastOut={type,title,body};
+  $(sel).innerHTML=(note?`<p class="muted" style="font-size:13px">${esc(note)}</p>`:'')+`<div class="out"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="ghost small" data-act="copylast">📋 Copy</button><button class="ghost small" data-act="savelast">💾 Save to documents</button><button class="ghost small" data-act="dllast">⬇ Download .txt</button></div>`;
+  $(sel).querySelector('.out').textContent=body;
+}
+function genEmail(e){e.preventDefault();
+  const to=$('#eTo').value.trim(),from=$('#eFrom').value.trim(),pur=$('#ePur').value,tone=$('#eTone').value,pts=$('#ePts').value.split(/\n|;/).map(s=>s.trim()).filter(Boolean);
+  if(!from)return fe('#eErr','Please enter your name.');
+  if(!pts.length)return fe('#eErr','Add at least one key point.');
+  fe('#eErr','');
+  const SUB={followup:'Following up',intro:'Introduction',proposal:'Proposal',meeting:'Meeting request',invoice:'Friendly payment reminder',thanks:'Thank you'};
+  const OPEN={formal:`Dear ${to||'there'},`,friendly:`Hi ${to||'there'},`,direct:`Hello ${to||''}`.trim()+','};
+  const CLOSE={formal:'Thank you for your time and consideration.\n\nKind regards,',friendly:'Thanks so much, looking forward to hearing from you!\n\nBest,',direct:'Let me know what works for you.\n\nRegards,'};
+  const body=`Subject: ${SUB[pur]}\n\n${OPEN[tone]}\n\n${PUR[pur]}.\n\nKey points:\n${pts.map(p=>'• '+p).join('\n')}\n\n${CLOSE[tone]}\n${from}`;
+  outBox('#eOut','email',SUB[pur]+(to?' – '+to:''),body,'Rule-based template (no AI connected).');
+}
+function genReply(e){e.preventDefault();
+  const inc=$('#rIn').value.trim(),name=$('#rName').value.trim(),type=$('#rType').value;
+  if(inc.length<20)return fe('#rErr','Paste the full incoming message (at least 20 characters).');
+  if(!name)return fe('#rErr','Please enter your name.');
+  fe('#rErr','');
+  const det=[];
+  if(/\?/.test(inc))det.push('questions');
+  if(/urgent|asap|immediately|today/i.test(inc))det.push('urgency');
+  if(/price|cost|invoice|payment|quote|budget/i.test(inc))det.push('pricing');
+  if(/meet|call|schedule|available/i.test(inc))det.push('meeting');
+  if(/deadline|\bdue\b|by (mon|tue|wed|thu|fri|sat|sun)/i.test(inc))det.push('deadline');
+  const opener={accept:'Thank you for reaching out. I am happy to move forward with this.',decline:'Thank you for thinking of me. Unfortunately I cannot take this on right now.',info:'Thanks for your message. Before I can respond fully, could you share a few more details?',postpone:'Thank you for your message. I need a little more time and will confirm by the end of the week.'}[type];
+  const add=type==='decline'?[]:det.map(d=>LINES[d]).filter(Boolean);
+  const body=`Hi there,\n\n${opener}${add.length?' '+add.join(' '):''}\n\nBest regards,\n${name}`;
+  outBox('#rOut','reply','Reply: '+type,body,'Rule-based template. Detected in your message: '+(det.join(', ')||'nothing special')+'.');
+}
+function genCap(e){e.preventDefault();
+  const t=$('#cTopic').value.trim(),pl=$('#cPlat').value,tone=$('#cTone').value;
+  if(t.length<3)return fe('#cErr','Topic needs at least 3 characters.');
+  fe('#cErr','');
+  const words=[...new Set(t.toLowerCase().match(/[a-z0-9]{4,}/g)||[])].slice(0,4).map(w=>'#'+w);
+  const tags=[...words,...PTAGS[pl]].slice(0,6).join(' ');
+  const lim=LIM[pl];
+  const outs=HOOK[tone].map((h,i)=>{const s=h.replace('{t}',t)+' '+CTA[i]+'\n\n'+tags;return `Option ${i+1} (${s.length}/${lim} chars${s.length>lim?', over limit':''})\n${s}`});
+  outBox('#cOut','caption','Captions: '+t.slice(0,40),outs.join('\n\n----\n\n'),'Rule-based captions. Check the character count for your platform.');
+}
+function genWf(){
+  const type=$('#wType').value,start=$('#wStart').value;
+  if(!start)return fe('#wErr','Pick a start date.');
+  fe('#wErr','');
+  const d0=new Date(start+'T00:00');
+  const lines=FLOW[type].map(([s,off])=>{const d=new Date(d0);d.setDate(d.getDate()+off);return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' — '+s});
+  outBox('#wOut','workflow','Workflow: '+$('#wType').selectedOptions[0].text,lines.join('\n'),'Rule-based plan: dates are template offsets from your start date.');
+}
+
+function taskSave(e){e.preventDefault();
+  const title=$('#tTitle').value.trim(),due=$('#tDue').value,priority=$('#tPri').value;
+  if(title.length<3)return fe('#tErr','Task title needs at least 3 characters.');
+  fe('#tErr','');
+  if(editT){Object.assign(D.tasks.find(x=>x.id===editT),{title,due,priority});editT=null;toast('Task updated')}
+  else{D.tasks.push({id:uid(),title,due,priority,done:false});toast('Task added')}
+  e.target.reset();$('#tSub').textContent='Add task';save();refresh();
+}
+function leadSave(e){e.preventDefault();
+  const name=$('#lName').value.trim(),email=$('#lEmail').value.trim(),value=parseFloat($('#lVal').value)||0;
+  if(name.length<2)return fe('#lErr','Lead name needs at least 2 characters.');
+  if(email&&!/^\S+@\S+\.\S+$/.test(email))return fe('#lErr','Please enter a valid email address.');
+  if(value<0)return fe('#lErr','Value cannot be negative.');
+  fe('#lErr','');
+  const data={name,co:$('#lCo').value.trim(),email,status:$('#lStatus').value,value};
+  if(editL){Object.assign(D.leads.find(x=>x.id===editL),data);editL=null;toast('Lead updated')}
+  else{D.leads.push({id:uid(),...data});toast('Lead added')}
+  e.target.reset();$('#lSub').textContent='Add lead';save();refresh();
+}
+function readInv(){
+  const from=$('#iFrom').value.trim(),client=$('#iClient').value.trim(),email=$('#iEmail').value.trim(),due=$('#iDue').value,tax=Math.max(0,parseFloat($('#iTax').value)||0);
+  const fail=m=>{fe('#iErr',m);return null};
+  if(!client)return fail('Client name is required.');
+  if(email&&!/^\S+@\S+\.\S+$/.test(email))return fail('Client email looks invalid.');
+  const items=[];
+  for(let i=0;i<3;i++){const d=$('#d'+i).value.trim(),q=parseFloat($('#q'+i).value),r=parseFloat($('#r'+i).value);if(d&&q>0&&r>=0)items.push({d,q,r,amt:q*r})}
+  if(!items.length)return fail('Add at least one line item with description, quantity and rate.');
+  fe('#iErr','');
+  const sub=items.reduce((s,x)=>s+x.amt,0),taxAmt=sub*tax/100;
+  return{no:'INV-DRAFT',from:from||'—',client,email,due,items,tax,sub,taxAmt,total:sub+taxAmt,date:new Date().toLocaleDateString()};
+}
+function invHTML(i){return `<h3>INVOICE ${esc(i.no)}</h3><p>From: ${esc(i.from)}<br>To: ${esc(i.client)} ${i.email?'('+esc(i.email)+')':''}<br>Issued: ${esc(i.date)} · Due: ${esc(i.due||'On receipt')}</p><table><tr><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr>${i.items.map(x=>`<tr><td>${esc(x.d)}</td><td>${x.q}</td><td>${x.r.toFixed(2)}</td><td>${x.amt.toFixed(2)}</td></tr>`).join('')}</table><p style="text-align:right">Subtotal: ${i.sub.toFixed(2)}<br>Tax (${i.tax}%): ${i.taxAmt.toFixed(2)}<br><b>Total: ${i.total.toFixed(2)}</b></p>`}
+function invSave(){
+  const inv=readInv();if(!inv)return;
+  inv.no='INV-'+(1001+D.invoices.length);inv.id=uid();
+  D.invoices.push(inv);toast('Invoice '+inv.no+' saved');save();refresh();
+}
+function leadsCsv(){
+  if(!D.leads.length)return toast('No leads to export.',true);
+  const csv=[['Name','Company','Email','Status','Value'],...D.leads.map(l=>[l.name,l.co,l.email,l.status,l.value])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  dl('leads.csv',csv);toast('CSV exported');
+}
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function copyText(t){
+  if(!navigator.clipboard)return toast('Clipboard unavailable. Select the text manually.',true);
+  navigator.clipboard.writeText(t).then(()=>toast('Copied to clipboard'),()=>toast('Copy blocked by browser. Select the text manually.',true));
+}
+
+function renderDash(){
+  const open=D.tasks.filter(t=>!t.done).length,inv=D.invoices.reduce((s,i)=>s+i.total,0);
+  $('#stats').innerHTML=[['Open tasks',open],['Leads',D.leads.length],['Saved docs',D.docs.length],['Invoiced total',inv.toFixed(2)]].map(([l,v])=>card(l,v)).join('');
+  const top=D.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,5);
+  $('#dashTasks').innerHTML=top.length?top.map(t=>`<div style="margin:6px 0">${esc(t.title)} <span class="badge">${esc(t.priority)}</span> <span class="muted" style="font-size:13px">${t.due?'due '+esc(t.due):'no date'}</span></div>`).join(''):'<p class="muted">No open tasks. Nice work!</p>';
+}
+function renderTasks(){
+  const q=$('#tq').value.toLowerCase(),f=$('#tf').value;
+  const L=D.tasks.filter(t=>(!q||t.title.toLowerCase().includes(q))&&(f==='all'||(f==='open'&&!t.done)||(f==='done'&&t.done)||f===t.priority));
+  $('#taskList').innerHTML=L.length?`<table><tr><th></th><th>Task</th><th>Priority</th><th>Due</th><th></th></tr>${L.map(t=>`<tr><td><button class="ghost small" data-act="tdone" data-id="${t.id}">${t.done?'↺':'✓'}</button></td><td style="${t.done?'text-decoration:line-through;opacity:.6':''}">${esc(t.title)}</td><td><span class="badge">${esc(t.priority)}</span></td><td>${esc(t.due)||'—'}</td><td><button class="ghost small" data-act="tedit" data-id="${t.id}">Edit</button> <button class="danger small" data-act="tdel" data-id="${t.id}">Delete</button></td></tr>`).join('')}</table>`:'<p class="muted">No tasks match. Add one above.</p>';
+}
+function renderLeads(){
+  const q=$('#lq').value.toLowerCase(),f=$('#lf').value;
+  const L=D.leads.filter(l=>(!q||(l.name+' '+l.co+' '+l.email).toLowerCase().includes(q))&&(f==='all'||l.status===f));
+  $('#leadList').innerHTML=L.length?`<table><tr><th>Name / company</th><th>Status</th><th>Value</th><th></th></tr>${L.map(l=>`<tr><td><b>${esc(l.name)}</b><br><span class="muted">${esc(l.co)} ${esc(l.email)}</span></td><td><span class="badge">${l.status}</span></td><td>${(+l.value||0).toFixed(2)}</td><td><button class="ghost small" data-act="ledit" data-id="${l.id}">Edit</button> <button class="danger small" data-act="ldel" data-id="${l.id}">Delete</button></td></tr>`).join('')}</table>`:'<p class="muted">No leads match.</p>';
+}
+function renderInv(){
+  $('#invList').innerHTML=D.invoices.length?`<table><tr><th>No.</th><th>Client</th><th>Total</th><th></th></tr>${D.invoices.map(i=>`<tr><td>${esc(i.no)}</td><td>${esc(i.client)}<br><span class="muted" style="font-size:12px">${esc(i.date)}</span></td><td>${i.total.toFixed(2)}</td><td><button class="ghost small" data-act="ivview" data-id="${i.id}">View</button> <button class="ghost small" data-act="ivprint" data-id="${i.id}">PDF</button> <button class="danger small" data-act="ivdel" data-id="${i.id}">Delete</button></td></tr>`).join('')}</table>`:'<p class="muted">No saved invoices yet.</p>';
+}
+function renderAna(){
+  const t=D.tasks.length,dn=D.tasks.filter(x=>x.done).length,pct=t?Math.round(dn/t*100):0;
+  const won=D.leads.filter(l=>l.status==='Won'),lost=D.leads.filter(l=>l.status==='Lost'),open=D.leads.filter(l=>!['Won','Lost'].includes(l.status));
+  const sum=a=>a.reduce((s,x)=>s+(+x.value||0),0);
+  const rate=won.length+lost.length?Math.round(won.length/(won.length+lost.length)*100):0;
+  const invT=D.invoices.reduce((s,i)=>s+i.total,0);
+  const counts=STAT.map(s=>D.leads.filter(l=>l.status===s).length),mx=Math.max(1,...counts);
+  $('#anaOut').innerHTML=`<div class="grid">${card('Task completion',pct+'%')}${card('Open pipeline value',sum(open).toFixed(2))}${card('Won value',sum(won).toFixed(2))}${card('Win rate',rate+'%')}${card('Invoiced total',invT.toFixed(2))}${card('Invoices',D.invoices.length)}</div>
+<div class="card" style="margin-top:16px"><h3>Lead pipeline (rule-based counts)</h3>${STAT.map((s,i)=>`<div style="margin:8px 0"><div class="muted" style="font-size:13px">${s}: ${counts[i]}</div><div class="bar"><i style="width:${Math.round(counts[i]/mx*100)}%"></i></div></div>`).join('')}</div>
+<div class="card"><h3>Tasks</h3><div class="bar"><i style="width:${pct}%"></i></div><p class="muted">${dn} of ${t} done</p></div>`;
+}
+function renderDocs(){
+  const q=$('#sq').value.toLowerCase(),f=$('#sf').value;
+  const L=D.docs.filter(d=>(!q||(d.title+' '+d.body).toLowerCase().includes(q))&&(f==='all'||d.type===f));
+  $('#docList').innerHTML=L.length?L.map(d=>`<div class="card" style="margin:0 0 10px;padding:12px"><div class="row" style="align-items:center;gap:8px"><div style="flex:3;min-width:200px"><b>${esc(d.title)}</b> <span class="badge">${esc(d.type)}</span><br><span class="muted" style="font-size:12px">${new Date(d.date).toLocaleString()}</span></div><div style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap"><button class="ghost small" data-act="dview" data-id="${d.id}">View</button><button class="ghost small" data-act="dcopy" data-id="${d.id}">Copy</button><button class="ghost small" data-act="ddl" data-id="${d.id}">.txt</button><button class="danger small" data-act="ddel" data-id="${d.id}">Delete</button></div></div></div>`).join(''):'<p class="muted">No saved documents match. Generate something and tap Save to documents.</p>';
+}
+function refresh(){renderDash();renderTasks();renderLeads();renderInv();renderAna();renderDocs()}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  const find=arr=>D[arr].find(x=>x.id===id);
+  switch(a){
+    case 'tdone':{const t=find('tasks');t.done=!t.done;break}
+    case 'tedit':{const t=find('tasks');editT=t.id;$('#tTitle').value=t.title;$('#tDue').value=t.due||'';$('#tPri').value=t.priority;$('#tSub').textContent='Save changes';$('#tTitle').focus();return}
+    case 'tdel':if(!confirm('Delete this task?'))return;D.tasks=D.tasks.filter(x=>x.id!==id);if(editT===id){editT=null;$('#taskForm').reset();$('#tSub').textContent='Add task'}toast('Task deleted');break;
+    case 'ledit':{const l=find('leads');editL=l.id;$('#lName').value=l.name;$('#lCo').value=l.co;$('#lEmail').value=l.email;$('#lStatus').value=l.status;$('#lVal').value=l.value;$('#lSub').textContent='Save changes';$('#lName').focus();return}
+    case 'ldel':if(!confirm('Delete this lead?'))return;D.leads=D.leads.filter(x=>x.id!==id);if(editL===id){editL=null;$('#leadForm').reset();$('#lSub').textContent='Add lead'}toast('Lead deleted');break;
+    case 'ivview':$('#invOut').innerHTML=invHTML(find('invoices'));return;
+    case 'ivprint':$('#printArea').innerHTML=invHTML(find('invoices'));window.print();return;
+    case 'ivdel':if(!confirm('Delete this invoice?'))return;D.invoices=D.invoices.filter(x=>x.id!==id);toast('Invoice deleted');break;
+    case 'dview':$('#docView').textContent=find('docs').body;$('#docView').scrollIntoView({behavior:'smooth'});return;
+    case 'dcopy':copyText(find('docs').body);return;
+    case 'ddl':{const d=find('docs');dl(safe(d.title)+'.txt',d.body);return}
+    case 'ddel':if(!confirm('Delete this document?'))return;D.docs=D.docs.filter(x=>x.id!==id);toast('Document deleted');break;
+    case 'copylast':if(lastOut)copyText(lastOut.body);return;
+    case 'dllast':if(lastOut)dl(safe(lastOut.title)+'.txt',lastOut.body);return;
+    case 'savelast':if(!lastOut)return;D.docs.unshift({id:uid(),type:lastOut.type,title:lastOut.title,body:lastOut.body,date:new Date().toISOString()});toast('Saved to documents');break;
+    case 'reset':if(!confirm('Delete all demo data stored in this browser?'))return;D=EMPTY();toast('Demo data reset');break;
+    default:return;
+  }
+  save();refresh();
+});
+
+function go(){
+  const h=location.hash.slice(1),pg=PAGES.find(p=>p[0]===h);
+  $('#landing').classList.toggle('hidden',!!pg);
+  $('#app').classList.toggle('hidden',!pg);
+  if(pg){
+    document.querySelectorAll('.page').forEach(s=>s.classList.toggle('hidden',s.id!=='p-'+h));
+    document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===h));
+    closeMenu();window.scrollTo(0,0);refresh();
+  }else if(h){const el=document.getElementById(h);if(el)el.scrollIntoView({behavior:'smooth'})}
+  else window.scrollTo(0,0);
+}
+
+// init
+$('#nav').innerHTML=PAGES.map(([k,l])=>`<a href="#${k}" data-p="${k}">${l}</a>`).join('');
+$('#featGrid').innerHTML=FEAT.map(([i,t,d])=>`<div class="card feature"><div class="ico">${i}</div><h3>${t}</h3><p class="muted">${d}</p></div>`).join('');
+$('.pgrid').innerHTML=$('#plansGrid').innerHTML;
+$('#items').innerHTML=[0,1,2].map(i=>`<div class="row"><div><input id="d${i}" placeholder="Description"></div><div style="max-width:110px"><input id="q${i}" type="number" min="0" step="1" placeholder="Qty"></div><div style="max-width:130px"><input id="r${i}" type="number" min="0" step="0.01" placeholder="Rate"></div></div>`).join('');
+$('#wStart').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('#emailForm').onsubmit=genEmail;
+$('#replyForm').onsubmit=genReply;
+$('#capForm').onsubmit=genCap;
+$('#taskForm').onsubmit=taskSave;
+$('#leadForm').onsubmit=leadSave;
+$('#invForm').onsubmit=e=>{e.preventDefault();invSave()};
+$('#iPrev').onclick=()=>{const i=readInv();if(i)$('#invOut').innerHTML=invHTML(i)};
+$('#iPrint').onclick=()=>{const i=readInv();if(i){$('#printArea').innerHTML=invHTML(i);window.print()}};
+$('#wGen').onclick=genWf;
+$('#leadCsv').onclick=leadsCsv;
+['tq','tf','lq','lf','sq','sf'].forEach(id=>$('#'+id).addEventListener('input',refresh));
+function closeMenu(){$('#side').classList.remove('open');$('#scrim').classList.add('hidden')}
+$('#menuBtn').onclick=()=>{const open=$('#side').classList.toggle('open');$('#scrim').classList.toggle('hidden',!open)};
+$('#scrim').onclick=closeMenu;
+document.querySelectorAll('label').forEach(l=>{const n=l.nextElementSibling;if(n&&n.id&&/^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName))l.htmlFor=n.id});
+window.addEventListener('hashchange',go);
+go();
+</script>
+</body>
+</html>
